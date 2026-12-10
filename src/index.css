@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FAF9F6;
+  --bg-card: #FFFFFF;
+  --border-subtle: #E7E5E0;
+  --ink-primary: #111827;
+  --ink-secondary: #6B7280;
+  --accent-overtime: #059669;
+  --accent-deduction: #E11D48;
+  --accent-holiday: #D97706;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+.safe-pt {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+.safe-pb {
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+}
+
+.safe-px {
+  padding-left: max(env(safe-area-inset-left), 1rem);
+  padding-right: max(env(safe-area-inset-right), 1rem);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
