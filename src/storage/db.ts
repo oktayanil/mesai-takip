@@ -90,9 +90,11 @@ export function migrateLegacyProfileRecord(raw: Record<string, unknown>): Profil
     ? normalizeWorkDays(raw.workDaysOfWeek as number[])
     : [...DEFAULT_WORK_DAYS];
   const restDayPayMode: RestDayPayMode =
-    raw.restDayPayMode === 'workdays_only' || raw.restDayPayMode === 'all_days'
+    raw.restDayPayMode === 'fixed_30_days' ||
+    raw.restDayPayMode === 'workdays_only' ||
+    raw.restDayPayMode === 'all_days'
       ? raw.restDayPayMode
-      : 'all_days';
+      : 'fixed_30_days';
 
   return {
     id: String(raw.id),
@@ -141,9 +143,11 @@ export function migrateLegacyWageHistoryRecord(
     ? normalizeWorkDays(raw.workDaysOfWeek as number[])
     : [...(profile?.workDaysOfWeek ?? DEFAULT_WORK_DAYS)];
   const restDayPayMode: RestDayPayMode =
-    raw.restDayPayMode === 'workdays_only' || raw.restDayPayMode === 'all_days'
+    raw.restDayPayMode === 'fixed_30_days' ||
+    raw.restDayPayMode === 'workdays_only' ||
+    raw.restDayPayMode === 'all_days'
       ? raw.restDayPayMode
-      : profile?.restDayPayMode ?? 'all_days';
+      : profile?.restDayPayMode ?? 'fixed_30_days';
 
   return {
     id: String(raw.id),

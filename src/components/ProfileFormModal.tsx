@@ -94,7 +94,7 @@ export function ProfileFormModal({
       : [...DEFAULT_WORK_DAYS],
   );
   const [restDayPayMode, setRestDayPayMode] = useState<RestDayPayMode>(
-    initialProfile?.restDayPayMode ?? 'workdays_only',
+    initialProfile?.restDayPayMode ?? 'fixed_30_days',
   );
 
   // Adım 5: Mesai katsayıları
@@ -619,7 +619,9 @@ export function ProfileFormModal({
                         type="button"
                         onClick={() => {
                           setHelperMode('monthly');
-                          setHelperDivisorStr('225');
+                          setHelperDivisorStr(
+                            String(roundCurrency(safeDailyHours * 30)),
+                          );
                         }}
                         className={`min-h-[44px] rounded-xl border text-xs font-medium ${
                           helperMode === 'monthly'
@@ -842,8 +844,55 @@ export function ProfileFormModal({
 
                 <div className="space-y-2.5 pt-1">
                   <p className="text-xs font-semibold text-[#111827]">
-                    Çalışılmayan tatil günleri aylık maaşa nasıl yansısın?
+                    Aylık temel maaş hangi gün sayısına göre hesaplansın?
                   </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setRestDayPayMode('fixed_30_days')}
+                    className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                      restDayPayMode === 'fixed_30_days'
+                        ? 'border-[#111827] bg-white ring-1 ring-[#111827]'
+                        : 'border-[#E7E5E0] bg-white/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[#111827]">
+                        Her ay sabit 30 gün
+                      </span>
+                      <span className="text-xs font-semibold text-[#059669] tabular-nums">
+                        30 gün = {formatCurrency(30 * derivedDailyWage)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#6B7280]">
+                      28, 30 veya 31 gün farkı olmadan her ay sabit 30 gün
+                      üzerinden hesaplanır; gidilmeyen günler kesilir.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setRestDayPayMode('all_days')}
+                    className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                      restDayPayMode === 'all_days'
+                        ? 'border-[#111827] bg-white ring-1 ring-[#111827]'
+                        : 'border-[#E7E5E0] bg-white/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[#111827]">
+                        Gerçek gün sayısı (gün farkı dahil)
+                      </span>
+                      <span className="text-xs font-semibold text-[#059669] tabular-nums">
+                        {allDaysCountThisMonth} gün ={' '}
+                        {formatCurrency(allDaysCountThisMonth * derivedDailyWage)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#6B7280]">
+                      Ayın kaç gün çektiğine göre (28, 29, 30 veya 31 gün)
+                      hesaplanır; tatil gününde çalışılırsa mesai eklenir.
+                    </p>
+                  </button>
 
                   <button
                     type="button"
@@ -859,37 +908,13 @@ export function ProfileFormModal({
                         Sadece çalışma günleri
                       </span>
                       <span className="text-xs font-semibold text-[#059669] tabular-nums">
-                        {workdaysCountThisMonth} gün ≈{' '}
+                        {workdaysCountThisMonth} iş günü ={' '}
                         {formatCurrency(workdaysCountThisMonth * derivedDailyWage)}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#6B7280]">
-                      Yalnızca seçtiğiniz iş günleri maaşa eklenir; tatil
-                      gününde işe giderseniz mesai olarak hesaplanır.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setRestDayPayMode('all_days')}
-                    className={`w-full rounded-2xl border p-3.5 text-left transition ${
-                      restDayPayMode === 'all_days'
-                        ? 'border-[#111827] bg-white ring-1 ring-[#111827]'
-                        : 'border-[#E7E5E0] bg-white/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#111827]">
-                        Tüm ay dahil (hafta tatili ücretli)
-                      </span>
-                      <span className="text-xs font-semibold text-[#059669] tabular-nums">
-                        {allDaysCountThisMonth} gün ≈{' '}
-                        {formatCurrency(allDaysCountThisMonth * derivedDailyWage)}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-[#6B7280]">
-                      Aydaki tüm {allDaysCountThisMonth} gün normal maaşa dahil
-                      edilir; tatil gününde işe giderseniz ekstra mesai eklenir.
+                      Yalnızca seçtiğiniz haftalık iş günleri maaşa eklenir;
+                      tatil gününde işe giderseniz mesai olarak hesaplanır.
                     </p>
                   </button>
                 </div>
@@ -1144,9 +1169,11 @@ export function ProfileFormModal({
                         {workDays.length} gün
                       </strong>{' '}
                       ·{' '}
-                      {restDayPayMode === 'workdays_only'
-                        ? 'Sadece çalışma günleri maaşa sayılır'
-                        : 'Hafta tatilleri de maaşa dahildir'}
+                      {restDayPayMode === 'fixed_30_days'
+                        ? 'Her ay sabit 30 gün üzerinden hesaplanır'
+                        : restDayPayMode === 'all_days'
+                          ? 'Gerçek ay gün sayısına göre (28-31 gün) hesaplanır'
+                          : 'Sadece çalışma günleri maaşa sayılır'}
                     </li>
                     <li>
                       • Katsayılar: Hafta içi {weekdayMultStr}x · Cmt{' '}

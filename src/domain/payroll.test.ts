@@ -145,6 +145,91 @@ describe('Saatlik ücret, günlük saat, katsayı ve kesinti formülü', () => {
 });
 
 describe('Uyarlanabilir çalışma düzenine göre dönem hak ediş hesabı', () => {
+  it('her ay sabit 30 gün kuralında 28, 30 ve 31 günlük ayların tamamını sabit 30 gün üzerinden hesaplar', () => {
+    const fixed30Profile: Profile = {
+      ...fiveDayProfile,
+      hourlyRate: 125,
+      dailyWorkHours: 8,
+      dailyWage: 1000,
+      restDayPayMode: 'fixed_30_days',
+    };
+    const fixed30History: WageHistoryRecord[] = [
+      {
+        ...fiveDayHistory[0],
+        hourlyRate: 125,
+        dailyWorkHours: 8,
+        dailyWage: 1000,
+        restDayPayMode: 'fixed_30_days',
+      },
+    ];
+
+    const febPeriod = getPeriodForDate('2026-02-10', 1); // 28 gün
+    const decPeriod = getPeriodForDate('2026-12-10', 1); // 31 gün
+
+    expect(countPaidBaseDaysInPeriod(febPeriod, fixed30Profile)).toBe(30);
+    expect(countPaidBaseDaysInPeriod(decPeriod, fixed30Profile)).toBe(30);
+
+    const febSummary = calculatePeriodSummary(
+      fixed30Profile,
+      febPeriod,
+      fixed30History,
+      [],
+    );
+    const decSummary = calculatePeriodSummary(
+      fixed30Profile,
+      decPeriod,
+      fixed30History,
+      [
+        {
+          id: 'e-abs',
+          profileId: 'p1',
+          workDate: '2026-12-11',
+          overtimeHours: 0,
+          dayType: 'weekday',
+          isHolidayOverride: null,
+          appliedHourlyRate: 125,
+          appliedMultiplier: 1.5,
+          overtimePay: 0,
+          deductionType: 'full_day',
+          deductionDays: 1,
+          deductionAmount: 1000,
+          note: null,
+          createdAt: '2026-12-11T18:00:00.000Z',
+          updatedAt: '2026-12-11T18:00:00.000Z',
+        },
+        {
+          id: 'e-ot',
+          profileId: 'p1',
+          workDate: '2026-12-12',
+          overtimeHours: 2,
+          dayType: 'saturday',
+          isHolidayOverride: null,
+          appliedHourlyRate: 125,
+          appliedMultiplier: 1.5,
+          overtimePay: 375,
+          deductionType: 'none',
+          deductionDays: 0,
+          deductionAmount: 0,
+          note: null,
+          createdAt: '2026-12-12T18:00:00.000Z',
+          updatedAt: '2026-12-12T18:00:00.000Z',
+        },
+      ],
+    );
+
+    expect(febSummary.baseDayCount).toBe(30);
+    expect(febSummary.grossBaseWage).toBe(30000);
+    expect(febSummary.grandTotal).toBe(30000);
+
+    expect(decSummary.baseDayCount).toBe(30);
+    expect(decSummary.grossBaseWage).toBe(30000);
+    expect(decSummary.workedDays).toBe(29);
+    expect(decSummary.netBaseWage).toBe(29000);
+    expect(decSummary.totalDeductionAmount).toBe(1000);
+    expect(decSummary.totalOvertimePay).toBe(375);
+    expect(decSummary.grandTotal).toBe(29375);
+  });
+
   it('sadece çalışma günleri (haftada 5 gün) kuralıyla yalnızca iş günlerini maaşa sayar', () => {
     const decPeriod = getPeriodForDate('2026-12-10', 1); // Aralık 2026: 23 iş günü (Pzt-Cum)
     expect(countPaidBaseDaysInPeriod(decPeriod, fiveDayProfile)).toBe(23);

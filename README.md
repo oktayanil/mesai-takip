@@ -6,7 +6,7 @@ Kişisel kullanım için geliştirilmiş, **%100 cihaz içi ve çevrimdışı (o
 
 - **Netflix Tarzı Çoklu Profil + İsteğe Bağlı 4 Haneli PIN:** Tek dokunuşla profil seçimi, yeni profil oluşturma ve cihaz içi Web Crypto (`PBKDF2`) PIN koruması.
 - **Adım Adım Kullanıcı Dostu Kurulum Sihirbazı:** Tek karmaşık form yerine her adımda tek sade soru ve canlı TL karşılığı gösteren 6 adımlı kurulum (saatlik ücret bilmeyenler için maaş/yevmiyeden hesaplama yardımcısıyla).
-- **Uyarlanabilir Evrensel Ücret Formülü:** Normal saatlik ücret, günlük çalışma saati (`yevmiye = saatlik ücret × günlük saat`), haftalık çalışma günleri (5 gün, 6 gün, 7 gün veya özel gün seçimi) ve tatil günlerinin maaşa dahil edilme kuralı (`sadece çalışma günleri` veya `tüm ay dahil`) her iş yerine göre özelleştirilebilir.
+- **Uyarlanabilir Evrensel Ücret Formülü:** Normal saatlik ücret, günlük çalışma saati (`yevmiye = saatlik ücret × günlük saat`), haftalık çalışma günleri (5 gün, 6 gün, 7 gün veya özel gün seçimi) ve aylık gün kuralı (`her ay sabit 30 gün`, `gerçek gün sayısı 28–31` veya `sadece çalışma günleri`) her iş yerine göre özelleştirilebilir.
 - **Hafta Sonu ve Resmi Tatil Katsayıları:** Cumartesi, Pazar ve Türkiye resmi tatilleri (sabit + 2025–2035 dini bayramlar) otomatik algılanır; istenen güne özel katsayı veya saatlik ücret girilebilir.
 - **Özel Maaş Kesim Günü ve Geçmiş Aylar:** Ayın 1'i veya 1–28 arası herhangi bir kesim gününe (ör. 15'inden 15'ine) göre dönem hesaplanır; ücret artışları geçmiş ayların tutarlarını bozmaz.
 - **%100 Cihaz İçi Gizlilik ve Yedekleme:** Hiçbir maaş/mesai verisi sunucuya gönderilmez; tüm kayıtlar tarayıcı/iPhone içindeki `IndexedDB` deposunda saklanır ve tek tıkla JSON olarak yedeklenip geri yüklenebilir.

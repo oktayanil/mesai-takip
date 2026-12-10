@@ -43,7 +43,11 @@ export type DayType = z.infer<typeof dayTypeSchema>;
 export const deductionTypeSchema = z.enum(['none', 'full_day', 'half_day', 'custom']);
 export type DeductionType = z.infer<typeof deductionTypeSchema>;
 
-export const restDayPayModeSchema = z.enum(['workdays_only', 'all_days']);
+export const restDayPayModeSchema = z.enum([
+  'fixed_30_days',
+  'all_days',
+  'workdays_only',
+]);
 export type RestDayPayMode = z.infer<typeof restDayPayModeSchema>;
 
 export const workDaysOfWeekSchema = z
@@ -116,7 +120,7 @@ export const profileInputSchema = z.object({
     .max(24, 'Günlük çalışma saati en fazla 24 saat olabilir.')
     .default(8),
   workDaysOfWeek: workDaysOfWeekSchema.default(DEFAULT_WORK_DAYS),
-  restDayPayMode: restDayPayModeSchema.default('workdays_only'),
+  restDayPayMode: restDayPayModeSchema.default('fixed_30_days'),
   weekdayMultiplier: z
     .number()
     .finite()

@@ -29,7 +29,7 @@ describe('Uçtan uca uygulama akışı (App)', () => {
     // Adım 3: Günlük saat = 8s (yevmiye = 1200 TL)
     await user.click(screen.getByRole('button', { name: /Devam Et/i }));
 
-    // Adım 4: 5 gün (Pzt-Cum) + sadece çalışma günleri (Aralık 2026: 23 iş günü = ₺27.600)
+    // Adım 4: 5 gün (Pzt-Cum) + varsayılan sabit 30 gün (30 × 1.200 = ₺36.000)
     await user.click(screen.getByRole('button', { name: /Devam Et/i }));
 
     // Adım 5: Katsayılar (varsayılan hafta içi 1.5x)
@@ -41,7 +41,7 @@ describe('Uçtan uca uygulama akışı (App)', () => {
     );
 
     expect(await screen.findByTestId('grand-total')).toHaveTextContent(
-      '₺27.600',
+      '₺36.000',
     );
 
     // 10 Aralık'a 2 saat hafta içi mesai (+450 TL) ekle
@@ -51,7 +51,7 @@ describe('Uçtan uca uygulama akışı (App)', () => {
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
 
     await waitFor(() => {
-      expect(screen.getByTestId('grand-total')).toHaveTextContent('₺28.050');
+      expect(screen.getByTestId('grand-total')).toHaveTextContent('₺36.450');
     });
     expect(screen.getByTestId('overtime-pay')).toHaveTextContent('₺450');
 
@@ -64,7 +64,7 @@ describe('Uçtan uca uygulama akışı (App)', () => {
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
 
     await waitFor(() => {
-      expect(screen.getByTestId('grand-total')).toHaveTextContent('₺26.850');
+      expect(screen.getByTestId('grand-total')).toHaveTextContent('₺35.250');
     });
     expect(screen.getByTestId('deduction-total')).toHaveTextContent('-₺1.200');
   });

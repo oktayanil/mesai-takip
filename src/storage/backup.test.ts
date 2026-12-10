@@ -102,7 +102,7 @@ describe('JSON yedekleme (v2 + v1 geriye uyumlu) ve atomik geri yükleme', () =>
     expect(profiles).toHaveLength(1);
     expect(profiles[0].hourlyRate).toBe(150);
     expect(profiles[0].dailyWorkHours).toBe(8);
-    expect(profiles[0].restDayPayMode).toBe('all_days');
+    expect(profiles[0].restDayPayMode).toBe('fixed_30_days');
   });
 
   it('bozuk veya şemaya uymayan yedek yüklendiğinde mevcut verileri değiştirmeden reddeder', async () => {

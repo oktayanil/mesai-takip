@@ -273,7 +273,12 @@ export function isPaidBaseDayForDate(
   dateStr: string,
   comp: Pick<CompensationSnapshot, 'workDaysOfWeek' | 'restDayPayMode'>,
 ): boolean {
-  if (comp.restDayPayMode === 'all_days') return true;
+  if (
+    comp.restDayPayMode === 'fixed_30_days' ||
+    comp.restDayPayMode === 'all_days'
+  ) {
+    return true;
+  }
   return isScheduledWorkDayForDate(dateStr, comp);
 }
 
@@ -281,6 +286,7 @@ export function countPaidBaseDaysInPeriod(
   period: PeriodRange,
   comp: Pick<CompensationSnapshot, 'workDaysOfWeek' | 'restDayPayMode'>,
 ): number {
+  if (comp.restDayPayMode === 'fixed_30_days') return 30;
   if (comp.restDayPayMode === 'all_days') return period.totalDays;
   let count = 0;
   for (const d of listDatesInPeriod(period)) {
@@ -388,15 +394,40 @@ export function calculatePeriodSummary(
   let overtimeDayCount = 0;
   let totalOvertimePay = 0;
 
-  for (const dateStr of listDatesInPeriod(period)) {
-    const comp = getEffectiveCompensation(dateStr, wageHistory, profile);
-    const isPaidBaseDay = isPaidBaseDayForDate(dateStr, comp);
+  const dates = listDatesInPeriod(period);
+  const dailyComps = dates.map((dateStr) => ({
+    dateStr,
+    comp: getEffectiveCompensation(dateStr, wageHistory, profile),
+  }));
 
-    if (isPaidBaseDay) {
-      baseDayCount += 1;
-      grossBaseWage += comp.dailyWage;
+  const periodMode =
+    dailyComps[dailyComps.length - 1]?.comp.restDayPayMode ??
+    profile.restDayPayMode;
+
+  if (periodMode === 'fixed_30_days') {
+    baseDayCount = 30;
+    const firstWage = dailyComps[0]?.comp.dailyWage ?? profile.dailyWage;
+    const uniformWage = dailyComps.every(
+      ({ comp }) => comp.dailyWage === firstWage,
+    );
+    if (uniformWage) {
+      grossBaseWage = roundCurrency(30 * firstWage);
+    } else {
+      const avgDailyWage =
+        dailyComps.reduce((sum, { comp }) => sum + comp.dailyWage, 0) /
+        Math.max(1, dailyComps.length);
+      grossBaseWage = roundCurrency(30 * avgDailyWage);
     }
+  } else {
+    for (const { dateStr, comp } of dailyComps) {
+      if (isPaidBaseDayForDate(dateStr, comp)) {
+        baseDayCount += 1;
+        grossBaseWage += comp.dailyWage;
+      }
+    }
+  }
 
+  for (const { dateStr, comp } of dailyComps) {
     const entry = entryMap.get(dateStr);
     if (!entry) continue;
 

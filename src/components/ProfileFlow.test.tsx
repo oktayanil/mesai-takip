@@ -155,7 +155,7 @@ describe('Profil seçim, adım adım kayıt sihirbazı ve PIN bileşenleri', () 
           hourlyRate: 150,
           dailyWorkHours: 8,
           workDaysOfWeek: [0, 1, 2, 3, 4, 5],
-          restDayPayMode: 'workdays_only',
+          restDayPayMode: 'fixed_30_days',
           weekdayMultiplier: 1.5,
           saturdayMultiplier: 1.5,
           sundayMultiplier: 2,
