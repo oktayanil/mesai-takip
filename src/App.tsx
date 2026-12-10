@@ -15,6 +15,7 @@ import type {
   WorkEntryInput,
 } from './domain/schema';
 import { DayEntrySheet } from './components/DayEntrySheet';
+import { InstallGuideModal } from './components/InstallGuideModal';
 import { PeriodCalendar } from './components/PeriodCalendar';
 import { PeriodHistoryView } from './components/PeriodHistoryView';
 import { PeriodSummaryCard } from './components/PeriodSummaryCard';
@@ -23,6 +24,7 @@ import { ProfileFormModal } from './components/ProfileFormModal';
 import { ProfileSelectScreen } from './components/ProfileSelectScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { TopBar } from './components/TopBar';
+import { usePwaInstall } from './hooks/usePwaInstall';
 import { requestPersistentStorage } from './storage/backup';
 import {
   createProfile,
@@ -57,7 +59,18 @@ export function App({ todayISO: injectedTodayISO }: AppProps) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const pwaInstall = usePwaInstall();
+
+  const handleInstallApp = async () => {
+    if (pwaInstall.hasNativePrompt) {
+      await pwaInstall.triggerNativeInstall();
+      return;
+    }
+    setShowSettingsModal(false);
+    setShowInstallGuide(true);
+  };
 
   const loadProfileData = useCallback(
     async (profile: Profile, preservePeriodStart?: string) => {
@@ -228,6 +241,8 @@ export function App({ todayISO: injectedTodayISO }: AppProps) {
       <>
         <ProfileSelectScreen
           profiles={profiles}
+          canInstallApp={pwaInstall.canShowInstallButton}
+          onInstallApp={() => void handleInstallApp()}
           onSelectProfile={(p) => void handleSelectProfileCard(p)}
           onCreateNew={() => setShowCreateModal(true)}
         />
@@ -246,6 +261,13 @@ export function App({ todayISO: injectedTodayISO }: AppProps) {
             todayISO={todayISO}
             onCreate={handleCreateProfile}
             onClose={() => setShowCreateModal(false)}
+          />
+        )}
+
+        {showInstallGuide && (
+          <InstallGuideModal
+            isIos={pwaInstall.isIos}
+            onClose={() => setShowInstallGuide(false)}
           />
         )}
       </>
@@ -321,6 +343,9 @@ export function App({ todayISO: injectedTodayISO }: AppProps) {
       {showSettingsModal && (
         <SettingsModal
           profile={activeProfile}
+          canInstallApp={pwaInstall.canShowInstallButton}
+          hasNativeInstallPrompt={pwaInstall.hasNativePrompt}
+          onInstallApp={() => void handleInstallApp()}
           onEditProfile={() => {
             setShowSettingsModal(false);
             setShowEditProfileModal(true);
@@ -329,6 +354,13 @@ export function App({ todayISO: injectedTodayISO }: AppProps) {
             await hydrateApp();
           }}
           onClose={() => setShowSettingsModal(false)}
+        />
+      )}
+
+      {showInstallGuide && (
+        <InstallGuideModal
+          isIos={pwaInstall.isIos}
+          onClose={() => setShowInstallGuide(false)}
         />
       )}
 

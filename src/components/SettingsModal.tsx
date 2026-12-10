@@ -17,6 +17,9 @@ import {
 
 interface SettingsModalProps {
   profile: Profile;
+  canInstallApp?: boolean;
+  hasNativeInstallPrompt?: boolean;
+  onInstallApp?: () => void;
   onEditProfile: () => void;
   onBackupRestored: () => Promise<void>;
   onClose: () => void;
@@ -24,6 +27,9 @@ interface SettingsModalProps {
 
 export function SettingsModal({
   profile,
+  canInstallApp = true,
+  hasNativeInstallPrompt = false,
+  onInstallApp,
   onEditProfile,
   onBackupRestored,
   onClose,
@@ -239,7 +245,7 @@ export function SettingsModal({
             )}
           </div>
 
-          {/* iPhone Ana Ekrana Ekle Rehberi */}
+          {/* Telefona Uygulama Olarak Ekleme */}
           <div className="rounded-2xl border border-[#E7E5E0] bg-white p-4">
             <div className="flex items-center gap-2">
               <Smartphone
@@ -247,38 +253,59 @@ export function SettingsModal({
                 aria-hidden="true"
               />
               <h3 className="text-sm font-semibold text-[#111827]">
-                iPhone Ana Ekrana Ekle
+                Uygulamayı Telefona Yükle
               </h3>
             </div>
-            <ol className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#6B7280]">
-              <li className="flex items-start gap-2">
-                <span className="font-semibold text-[#111827]">1.</span>
-                <span>
-                  Safari&apos;de alttaki{' '}
-                  <span className="inline-flex items-center gap-0.5 font-medium text-[#111827]">
-                    Paylaş <Share className="inline h-3 w-3" />
-                  </span>{' '}
-                  simgesine dokunun.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-semibold text-[#111827]">2.</span>
-                <span>
-                  Aşağı kaydırıp{' '}
-                  <strong className="font-medium text-[#111827]">
-                    Ana Ekrana Ekle
-                  </strong>{' '}
-                  seçeneğine dokunun.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-semibold text-[#111827]">3.</span>
-                <span>
-                  Artık internet olmadan ve bilgisayar kapalıyken bile tam ekran
-                  uygulama gibi kullanabilirsiniz.
-                </span>
-              </li>
-            </ol>
+
+            {canInstallApp ? (
+              <>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
+                  Ana ekrana ekleyerek internet olmadan ve tam ekran uygulama
+                  gibi kullanabilirsiniz (iPhone ve Android uyumlu).
+                </p>
+
+                {onInstallApp && (
+                  <button
+                    type="button"
+                    onClick={onInstallApp}
+                    className="mt-3 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 text-xs font-semibold text-white transition active:scale-[0.98]"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    {hasNativeInstallPrompt
+                      ? 'Şimdi Uygulama Olarak Yükle'
+                      : 'Nasıl Yüklenir? (iPhone & Android)'}
+                  </button>
+                )}
+
+                <ol className="mt-3 space-y-1.5 border-t border-[#F0EFEA] pt-3 text-xs leading-relaxed text-[#6B7280]">
+                  <li className="flex items-start gap-2">
+                    <span className="font-semibold text-[#111827]">iPhone:</span>
+                    <span>
+                      Safari&apos;de{' '}
+                      <span className="inline-flex items-center gap-0.5 font-medium text-[#111827]">
+                        Paylaş <Share className="inline h-3 w-3" />
+                      </span>{' '}
+                      → <strong className="font-medium text-[#111827]">Ana Ekrana Ekle</strong>.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="font-semibold text-[#111827]">Android:</span>
+                    <span>
+                      Chrome&apos;da sağ üst{' '}
+                      <strong className="font-medium text-[#111827]">⋮</strong> →{' '}
+                      <strong className="font-medium text-[#111827]">
+                        Uygulamayı yükle
+                      </strong>
+                      .
+                    </span>
+                  </li>
+                </ol>
+              </>
+            ) : (
+              <p className="mt-1.5 text-xs leading-relaxed text-[#047857]">
+                Uygulama telefonunuza kurulu ve tam ekran modunda çalışıyor.
+              </p>
+            )}
           </div>
         </div>
       </div>

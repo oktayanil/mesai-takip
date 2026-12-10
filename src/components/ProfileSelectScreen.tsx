@@ -1,15 +1,19 @@
-import { Lock, Plus } from 'lucide-react';
+import { Download, Lock, Plus } from 'lucide-react';
 import type { Profile } from '../domain/schema';
 import { getProfileInitial } from '../lib/format';
 
 interface ProfileSelectScreenProps {
   profiles: Profile[];
+  canInstallApp?: boolean;
+  onInstallApp?: () => void;
   onSelectProfile: (profile: Profile) => void;
   onCreateNew: () => void;
 }
 
 export function ProfileSelectScreen({
   profiles,
+  canInstallApp = false,
+  onInstallApp,
   onSelectProfile,
   onCreateNew,
 }: ProfileSelectScreenProps) {
@@ -89,6 +93,22 @@ export function ProfileSelectScreen({
                 <Plus className="h-7 w-7" aria-hidden="true" />
               </div>
               <span className="text-sm font-medium">Yeni Profil Ekle</span>
+            </button>
+          </div>
+        )}
+
+        {canInstallApp && onInstallApp && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={onInstallApp}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border border-[#E7E5E0] bg-white px-5 py-2.5 text-xs font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.04)] transition active:scale-[0.98] hover:border-[#D1CFC7]"
+            >
+              <Download
+                className="h-4 w-4 text-[#059669]"
+                aria-hidden="true"
+              />
+              Uygulamayı Telefona Yükle
             </button>
           </div>
         )}

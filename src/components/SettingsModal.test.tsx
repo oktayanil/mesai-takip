@@ -75,7 +75,7 @@ describe('Ayarlar ve Yedekleme arayüzü (SettingsModal)', () => {
       />,
     );
 
-    expect(screen.getByText('iPhone Ana Ekrana Ekle')).toBeInTheDocument();
+    expect(screen.getByText('Uygulamayı Telefona Yükle')).toBeInTheDocument();
 
     const fileInput = screen.getByLabelText('JSON yedek dosyası seç');
     const goodFile = new File([snapshot], 'mesai-yedek-2026-12-10.json', {
